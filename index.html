@@ -955,6 +955,50 @@ if (typeof sanitizeExternalUrl !== 'function') {
     window.open(safe, '_blank', 'noopener,noreferrer');
   };
 }
+   if (typeof shareConcoursHub !== 'function') {
+  window.shareConcoursHub = async function() {
+    const shareData = {
+      title: 'Concours Hub',
+      text: 'Découvre Concours Hub pour centraliser tes jeux concours, quotidiens et liens utiles :',
+      url: 'https://christophercapeyron.github.io/mon-appli-concours/'
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareData.url);
+      alert('Lien copié : ' + shareData.url);
+    } catch (_) {
+      prompt('Copie ce lien pour partager l’appli :', shareData.url);
+    }
+  };
+}
+
+(function injectShareButton() {
+  if (document.getElementById('share-app-btn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'share-app-btn';
+  btn.type = 'button';
+  btn.className = 'primary';
+  btn.textContent = 'Partager l’appli';
+  btn.style.marginLeft = '8px';
+  btn.onclick = function() {
+    window.shareConcoursHub();
+  };
+  const header = document.querySelector('header') || document.querySelector('.topbar') || document.body;
+  if (header === document.body) {
+    btn.style.position = 'fixed';
+    btn.style.top = '12px';
+    btn.style.right = '12px';
+    btn.style.zIndex = '9999';
+  }
+  header.appendChild(btn);
+})(); 
     renderAll();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
