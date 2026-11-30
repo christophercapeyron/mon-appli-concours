@@ -517,7 +517,38 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
+function editContest(id) {
+  const contest = (state.contests || []).find(item => item.id === id);
+  if (!contest) return;
 
+  const newTitle = prompt('Titre du concours :', contest.title || '');
+  if (newTitle === null) return;
+
+  const newPlatform = prompt('Plateforme (ex : Web, Instagram, Facebook, App) :', contest.platform || '');
+  if (newPlatform === null) return;
+
+  const newUrl = prompt('Lien du concours :', contest.url || '');
+  if (newUrl === null) return;
+
+  const newEndDate = prompt('Date de fin (AAAA-MM-JJ) :', contest.endDate || '');
+  if (newEndDate === null) return;
+
+  const newVerifyType = prompt('Vérification ("manual" ou "mail") :', contest.verifyType || 'manual');
+  if (newVerifyType === null) return;
+
+  contest.title = newTitle.trim() || contest.title;
+  contest.platform = newPlatform.trim() || contest.platform;
+  contest.url = newUrl.trim();
+  contest.endDate = newEndDate.trim();
+  contest.verifyType = newVerifyType.trim().toLowerCase() === 'mail' ? 'mail' : 'manual';
+
+  if (typeof saveState === 'function') saveState();
+  if (typeof renderAll === 'function') {
+    renderAll();
+  } else {
+    renderContests();
+  }
+}
     function renderAll() {
       const totalGains = state.tracking
         .filter(t => t.status === 'won')
@@ -537,6 +568,7 @@
           <div class="muted">${c.endDate ? 'Fin : ' + escapeHtml(c.endDate) : 'Date non précisée'}</div>
           <div class="row" style="margin-top:10px;">
             <button class="primary" onclick="participateContest(${c.id})">Participer & Suivre</button>
+            <button onclick="editContest(${c.id})">Modifier</button>
             <button class="danger" onclick="deleteContest(${c.id})">Supprimer</button>
           </div>
         </div>
