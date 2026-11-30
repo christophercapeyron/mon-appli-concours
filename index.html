@@ -151,13 +151,13 @@
 </head>
 <body>
   <header>
-    <h1>🏆 Concours Hub</h1>
+    <h1>🏆 mon appli concours</h1>
     <span id="gainsCounter">Gains : 0 €</span>
   </header>
 
   <div id="compte-box" style="max-width:760px; margin:14px auto; padding:0 14px;">
     <div id="compte-deconnecte" class="card">
-      <div class="card-title">Connexion à ton espace Concours Hub</div>
+      <div class="card-title">Connexion à ton espace mon appli concours</div>
       <div class="muted" style="margin-bottom:8px;">Connecte-toi ou crée un compte (vérification par e-mail obligatoire).</div>
       <input id="compte-email" type="email" placeholder="Adresse e-mail" autocomplete="email" />
       <input id="compte-mdp" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password" />
@@ -958,8 +958,8 @@ if (typeof sanitizeExternalUrl !== 'function') {
    if (typeof shareConcoursHub !== 'function') {
   window.shareConcoursHub = async function() {
     const shareData = {
-      title: 'Concours Hub',
-      text: 'Découvre Concours Hub pour centraliser tes jeux concours, quotidiens et liens utiles :',
+      title: 'mon appli concours',
+      text: 'Découvre mon appli concours pour centraliser tes jeux concours, quotidiens et liens utiles :',
       url: 'https://christophercapeyron.github.io/mon-appli-concours/'
     };
     if (navigator.share) {
