@@ -822,7 +822,7 @@ if (lList) {
     ? state.links
   : (Array.isArray(defaultData.links) ? structuredClone(defaultData.links) : []);
 
-  lList.innerHTML = allLinks.map(item => {
+lList.innerHTML = (Array.isArray(allLinks) ? allLinks : []).map(item => {
     const isProtected = Boolean(item.isDefault) || item.id === 'demon-du-jeu';
     const safeHref = sanitizeExternalUrl(item.url);
     return `
