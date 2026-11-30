@@ -309,7 +309,22 @@
 
       <div id="friendsList"></div>
     </section>
-
+<section id="tab-liens" class="tab-content">
+      <div class="card">
+        <div class="card-title">Sites &amp; bons plans concours</div>
+        <div class="muted">Accède directement à des sites de concours. Chaque lien s'ouvre dans un nouvel onglet pour garder l'appli ouverte.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ajouter un lien</div>
+        <div class="row" style="gap:8px; flex-wrap:wrap; margin-top:8px;">
+          <input id="linkTitle" placeholder="Titre du site" />
+          <input id="linkUrl" placeholder="https://..." />
+          <input id="linkBadge" placeholder="Badge (ex: Référence)" />
+          <button class="success" type="button" onclick="addLink()">Ajouter</button>
+        </div>
+      </div>
+      <div id="linksList"></div>
+    </section>
   </main>
 
   <nav id="app-nav" class="bottom-nav" style="display:none;">
