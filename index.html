@@ -333,7 +333,8 @@
         { id: 'fb', name: 'Facebook concours', handle: '', url: 'https://www.facebook.com', done: false },
         { id: 'tt', name: 'TikTok concours', handle: '', url: 'https://www.tiktok.com', done: false }
       ],
-      friends: []
+      friends: [],
+      dailyProgress: {}
     };
 
     let state = structuredClone(defaultData);
@@ -346,7 +347,8 @@
         contests: Array.isArray(raw.contests) ? raw.contests : [],
         tracking: Array.isArray(raw.tracking) ? raw.tracking : [],
         accounts: Array.isArray(raw.accounts) && raw.accounts.length ? raw.accounts : base.accounts,
-        friends: Array.isArray(raw.friends) ? raw.friends : []
+        friends: Array.isArray(raw.friends) ? raw.friends : [],
+        dailyProgress: raw.dailyProgress && typeof raw.dailyProgress === 'object' ? raw.dailyProgress : {}
       };
     }
 
