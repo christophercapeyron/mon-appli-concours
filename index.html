@@ -366,7 +366,8 @@
         tracking: Array.isArray(raw.tracking) ? raw.tracking : [],
         accounts: Array.isArray(raw.accounts) && raw.accounts.length ? raw.accounts : base.accounts,
         friends: Array.isArray(raw.friends) ? raw.friends : [],
-        dailyProgress: raw.dailyProgress && typeof raw.dailyProgress === 'object' ? raw.dailyProgress : {}
+        dailyProgress: raw.dailyProgress && typeof raw.dailyProgress === 'object' ? raw.dailyProgress : {},
+        links: Array.isArray(raw.links) ? raw.links : []
       };
     }
 
