@@ -945,6 +945,15 @@ if (typeof sanitizeExternalUrl !== 'function') {
     return 'https://' + val;
   };
 }
+    if (typeof openExternalLink !== 'function') {
+  window.openExternalLink = function(url) {
+    const safe = typeof sanitizeExternalUrl === 'function'
+      ? sanitizeExternalUrl(url)
+      : String(url || '').trim();
+    if (!safe || safe === '#') return;
+    window.open(safe, '_blank', 'noopener,noreferrer');
+  };
+}
     renderAll();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
