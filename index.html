@@ -569,7 +569,7 @@ function openContestMail(encodedTitle, encodedUrl) {
             <div class="muted">${t.endDate ? 'Date résultat : ' + escapeHtml(t.endDate) : 'Pense à vérifier la publication des résultats'}</div>
             <div class="row" style="margin-top:10px;">
               <button onclick="window.open('${escapeHtml(t.url)}', '_blank')">${t.verifyType === 'manual' ? 'Vérifier sur la page' : 'Ouvrir le lien'}</button>
-             ${t.verifyType !== 'manual' ? `<button onclick="openContestMail('${encodeURIComponent(t.title || '')}', '${encodeURIComponent(t.url || '')}')">Ouvrir Mail</button>` : ''}
+            ${t.verifyType !== 'manual' ? `<button onclick="openContestMail('${encodeURIComponent(t.title || '').replace(/'/g, '%27')}', '${encodeURIComponent(t.url || '').replace(/'/g, '%27')}')">Ouvrir Mail</button>` : ''}
               <button class="success" onclick="setTrackingStatus(${t.id}, 'won')">Gagné</button>
               <button class="setTrackingStatus" onclick="setTrackingStatus(${t.id}, 'lost')">Perdu</button>
               <button class="danger" onclick="deleteTracking(${t.id})">×</button>
