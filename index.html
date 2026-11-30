@@ -676,8 +676,100 @@ function deleteLink(id) {
   }
 }
     }   
-window.addLink = addLink;
-window.deleteLink = deleteLink;
+window.addLink = function() {
+  const titleEl = document.getElementById('linkTitle');
+  const urlEl = document.getElementById('linkUrl');
+  const badgeEl = document.getElementById('linkBadge');
+
+  const title = (titleEl ? titleEl.value : '').trim();
+  let url = (urlEl ? urlEl.value : '').trim();
+  const badge = (badgeEl ? badgeEl.value : '').trim() || 'Référence';
+
+  if (!title || !url) return;
+  if (!/^https?:\/\//i.test(url)) {
+    url = 'https://' + url;
+  }
+
+  if (!Array.isArray(state.links)) {
+    state.links = [];
+  }
+
+  state.links.push({
+    id: 'link-' + Date.now(),
+    title,
+    url,
+    badge,
+    isDefault: false
+  });
+
+  if (titleEl) titleEl.value = '';
+  if (urlEl) urlEl.value = '';
+  if (badgeEl) badgeEl.value = '';
+
+  if (typeof saveState === 'function') {
+    saveState();
+  } else if (typeof renderAll === 'function') {
+    renderAll();
+  }
+};
+
+window.deleteLink = function(id) {
+  if (!Array.isArray(state.links)) return;
+  state.links = state.links.filter(item => item.id !== id);
+
+  if (typeof saveState === 'function') {
+    saveState();
+  } else if (typeof renderAll === 'function') {
+    renderAll();
+  }
+};
+window.addLink = function() {
+  const titleEl = document.getElementById('linkTitle');
+  const urlEl = document.getElementById('linkUrl');
+  const badgeEl = document.getElementById('linkBadge');
+
+  const title = (titleEl ? titleEl.value : '').trim();
+  let url = (urlEl ? urlEl.value : '').trim();
+  const badge = (badgeEl ? badgeEl.value : '').trim() || 'Référence';
+
+  if (!title || !url) return;
+  if (!/^https?:\/\//i.test(url)) {
+    url = 'https://' + url;
+  }
+
+  if (!Array.isArray(state.links)) {
+    state.links = [];
+  }
+
+  state.links.push({
+    id: 'link-' + Date.now(),
+    title,
+    url,
+    badge,
+    isDefault: false
+  });
+
+  if (titleEl) titleEl.value = '';
+  if (urlEl) urlEl.value = '';
+  if (badgeEl) badgeEl.value = '';
+
+  if (typeof saveState === 'function') {
+    saveState();
+  } else if (typeof renderAll === 'function') {
+    renderAll();
+  }
+};
+
+window.deleteLink = function(id) {
+  if (!Array.isArray(state.links)) return;
+  state.links = state.links.filter(item => item.id !== id);
+
+  if (typeof saveState === 'function') {
+    saveState();
+  } else if (typeof renderAll === 'function') {
+    renderAll();
+  }
+};
     function renderAll() {
       const totalGains = state.tracking
         .filter(t => t.status === 'won')
