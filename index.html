@@ -219,7 +219,7 @@
           </label>
           <div class="row">
             <button class="success" onclick="addContest()">Enregistrer</button>
-           <button onclick="toggleAddForm()">Annuler</button>
+            <button onclick="toggleAddForm()">Annuler</button>
           </div>
         </div>
       </div>
@@ -241,6 +241,7 @@
       </div>
       <div id="trackingList"></div>
     </section>
+
     <!-- 2b. QUOTIDIENS -->
     <section id="tab-quotidiens" class="tab-content">
       <div class="card">
@@ -391,6 +392,44 @@
       form.style.display = form.style.display === 'none' ? 'block' : 'none';
     }
 
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function isDailyDoneToday(contestId) {
+      if (!state.dailyProgress || typeof state.dailyProgress !== 'object') return false;
+      return state.dailyProgress[String(contestId)] === getTodayKey();
+    }
+
+    function toggleDailyDone(contestId, openUrl = false) {
+      const c = state.contests.find(item => item.id === contestId);
+      if (!c) return;
+      if (!state.dailyProgress || typeof state.dailyProgress !== 'object') {
+        state.dailyProgress = {};
+      }
+      const key = String(contestId);
+      const today = getTodayKey();
+      const alreadyDone = state.dailyProgress[key] === today;
+
+      if (alreadyDone && !openUrl) {
+        delete state.dailyProgress[key];
+        saveState();
+        showToast('Remis à faire aujourd’hui');
+        return;
+      }
+
+      state.dailyProgress[key] = today;
+      saveState();
+      if (openUrl && c.url) {
+        window.open(c.url, '_blank');
+      }
+      showToast('Marqué comme fait aujourd’hui');
+    }
+
     function addContest() {
       const title = document.getElementById('cTitle').value.trim();
       const url = document.getElementById('cUrl').value.trim();
@@ -401,11 +440,13 @@
         url: url || 'https://google.com',
         platform: document.getElementById('cPlatform').value,
         endDate: document.getElementById('cEndDate').value,
-        verifyType: document.getElementById('cVerifyType').value
+        verifyType: document.getElementById('cVerifyType').value,
+        recurring: document.getElementById('cRecurring').checked
       });
       document.getElementById('cTitle').value = '';
       document.getElementById('cUrl').value = '';
       document.getElementById('cEndDate').value = '';
+      document.getElementById('cRecurring').checked = false;
       toggleAddForm();
       saveState();
       showToast('Concours ajouté');
@@ -413,8 +454,8 @@
 
     function loadSampleContests() {
       const samples = [
-        { id: Date.now() + 1, title: 'Coffret surprise - Concours Instagram', url: 'https://www.instagram.com', platform: 'Instagram', endDate: '', verifyType: 'manual' },
-        { id: Date.now() + 2, title: 'Bon d’achat 100€ - Jeu Web', url: 'https://www.google.com', platform: 'Site Web', endDate: '', verifyType: 'mail' }
+        { id: Date.now() + 1, title: 'Coffret surprise - Concours Instagram', url: 'https://www.instagram.com', platform: 'Instagram', endDate: '', verifyType: 'manual', recurring: false },
+        { id: Date.now() + 2, title: 'Bon d’achat 100€ - Jeu Web', url: 'https://www.google.com', platform: 'Site Web', endDate: '', verifyType: 'mail', recurring: false }
       ];
       state.contests = [...samples, ...state.contests];
       saveState();
@@ -445,6 +486,9 @@
 
     function deleteContest(id) {
       state.contests = state.contests.filter(c => c.id !== id);
+      if (state.dailyProgress && state.dailyProgress[String(id)]) {
+        delete state.dailyProgress[String(id)];
+      }
       saveState();
     }
 
@@ -532,38 +576,43 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
     }
-function editContest(id) {
-  const contest = (state.contests || []).find(item => item.id === id);
-  if (!contest) return;
 
-  const newTitle = prompt('Titre du concours :', contest.title || '');
-  if (newTitle === null) return;
+    function editContest(id) {
+      const contest = (state.contests || []).find(item => item.id === id);
+      if (!contest) return;
 
-  const newPlatform = prompt('Plateforme (ex : Web, Instagram, Facebook, App) :', contest.platform || '');
-  if (newPlatform === null) return;
+      const newTitle = prompt('Titre du concours :', contest.title || '');
+      if (newTitle === null) return;
 
-  const newUrl = prompt('Lien du concours :', contest.url || '');
-  if (newUrl === null) return;
+      const newPlatform = prompt('Plateforme (ex : Web, Instagram, Facebook, App) :', contest.platform || '');
+      if (newPlatform === null) return;
 
-  const newEndDate = prompt('Date de fin (AAAA-MM-JJ) :', contest.endDate || '');
-  if (newEndDate === null) return;
+      const newUrl = prompt('Lien du concours :', contest.url || '');
+      if (newUrl === null) return;
 
-  const newVerifyType = prompt('Vérification ("manual" ou "mail") :', contest.verifyType || 'manual');
-  if (newVerifyType === null) return;
+      const newEndDate = prompt('Date de fin (AAAA-MM-JJ) :', contest.endDate || '');
+      if (newEndDate === null) return;
 
-  contest.title = newTitle.trim() || contest.title;
-  contest.platform = newPlatform.trim() || contest.platform;
-  contest.url = newUrl.trim();
-  contest.endDate = newEndDate.trim();
-  contest.verifyType = newVerifyType.trim().toLowerCase() === 'mail' ? 'mail' : 'manual';
+      const newVerifyType = prompt('Vérification ("manual" ou "mail") :', contest.verifyType || 'manual');
+      if (newVerifyType === null) return;
 
-  if (typeof saveState === 'function') saveState();
-  if (typeof renderAll === 'function') {
-    renderAll();
-  } else {
-    renderContests();
-  }
-}
+      const isRecurring = confirm('Jeu récurrent quotidien ? (OK = Oui, Annuler = Non)');
+
+      contest.title = newTitle.trim() || contest.title;
+      contest.platform = newPlatform.trim() || contest.platform;
+      contest.url = newUrl.trim();
+      contest.endDate = newEndDate.trim();
+      contest.verifyType = newVerifyType.trim().toLowerCase() === 'mail' ? 'mail' : 'manual';
+      contest.recurring = isRecurring;
+
+      if (typeof saveState === 'function') saveState();
+      if (typeof renderAll === 'function') {
+        renderAll();
+      } else {
+        renderContests();
+      }
+    }
+
     function renderAll() {
       const totalGains = state.tracking
         .filter(t => t.status === 'won')
@@ -575,9 +624,12 @@ function editContest(id) {
         <div class="card">
           <div class="space-between">
             <span class="badge">${escapeHtml(c.platform)}</span>
-            <span class="badge ${c.verifyType === 'manual' ? 'manual' : 'mail'}">
-              ${c.verifyType === 'manual' ? 'Vérif. page/site' : 'Vérif. mail'}
-            </span>
+            <div class="row" style="gap:6px;">
+              ${c.recurring ? '<span class="badge mail">🔁 Quotidien</span>' : ''}
+              <span class="badge ${c.verifyType === 'manual' ? 'manual' : 'mail'}">
+                ${c.verifyType === 'manual' ? 'Vérif. page/site' : 'Vérif. mail'}
+              </span>
+            </div>
           </div>
           <div class="card-title" style="margin-top:8px;">${escapeHtml(c.title)}</div>
           <div class="muted">${c.endDate ? 'Fin : ' + escapeHtml(c.endDate) : 'Date non précisée'}</div>
@@ -589,20 +641,45 @@ function editContest(id) {
         </div>
       `).join('') : '<div class="card muted">Aucun concours pour l’instant. Clique sur « + Ajouter » ou « Charger exemples ».</div>';
 
+      const dList = document.getElementById('dailyList');
+      const dailyContests = state.contests.filter(c => Boolean(c.recurring));
+      dList.innerHTML = dailyContests.length ? dailyContests.map(c => {
+        const doneToday = isDailyDoneToday(c.id);
+        return `
+          <div class="card">
+            <div class="space-between">
+              <span class="badge ${doneToday ? 'win' : 'due'}">
+                ${doneToday ? '✅ Fait aujourd’hui' : '⏳ À faire aujourd’hui'}
+              </span>
+              <span class="badge">${escapeHtml(c.platform)}</span>
+            </div>
+            <div class="card-title" style="margin-top:8px;">${escapeHtml(c.title)}</div>
+            <div class="muted">Réinitialisation automatique chaque jour (${getTodayKey()})</div>
+            <div class="row" style="margin-top:10px;">
+              <button class="primary" onclick="toggleDailyDone(${c.id}, true)">Jouer & Valider</button>
+              <button class="${doneToday ? '' : 'success'}" onclick="toggleDailyDone(${c.id}, false)">
+                ${doneToday ? 'Annuler fait' : 'Marquer fait'}
+              </button>
+              <button onclick="editContest(${c.id})">Modifier</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="card muted">Aucun jeu récurrent pour l’instant. Coche « Jeu récurrent » lors de l’ajout ou de la modification d’un concours.</div>';
+
       const tList = document.getElementById('trackingList');
       const today = new Date().toISOString().split('T')[0];
       tList.innerHTML = state.tracking.length ? state.tracking.map(t => {
         const isDue = t.status === 'pending' && t.endDate && t.endDate <= today;
         let mailUrl = 'https://mail.google.com/mail/?authuser=christopher.capeyron66@gmail.com';
-if (t.verifyType !== 'manual') {
-  let domain = '';
-  try {
-    if (t.url) domain = new URL(t.url).hostname.replace(/^www\./, '');
-  } catch (e) {}
-  const cleanTitle = String(t.title || '').replace(/['"]/g, ' ').trim();
-  const query = domain ? `("${cleanTitle}" OR "${domain}")` : `"${cleanTitle}"`;
-  mailUrl += `#search/${encodeURIComponent(query)}`;
-}
+        if (t.verifyType !== 'manual') {
+          let domain = '';
+          try {
+            if (t.url) domain = new URL(t.url).hostname.replace(/^www\./, '');
+          } catch (e) {}
+          const cleanTitle = String(t.title || '').replace(/['"]/g, ' ').trim();
+          const query = domain ? `("${cleanTitle}" OR "${domain}")` : `"${cleanTitle}"`;
+          mailUrl += `#search/${encodeURIComponent(query)}`;
+        }
         return `
           <div class="card">
             <div class="space-between">
@@ -617,7 +694,7 @@ if (t.verifyType !== 'manual') {
             <div class="muted">${t.endDate ? 'Date résultat : ' + escapeHtml(t.endDate) : 'Pense à vérifier la publication des résultats'}</div>
             <div class="row" style="margin-top:10px;">
               <button onclick="window.open('${escapeHtml(t.url)}', '_blank')">${t.verifyType === 'manual' ? 'Vérifier sur la page' : 'Ouvrir le lien'}</button>
-        ${t.verifyType !== 'manual' ? `<button data-url="${mailUrl.replace(/"/g, '&quot;')}" onclick="window.open(this.dataset.url, '_blank')">Ouvrir Mail</button>` : ''}
+              ${t.verifyType !== 'manual' ? `<button data-url="${mailUrl.replace(/"/g, '&quot;')}" onclick="window.open(this.dataset.url, '_blank')">Ouvrir Mail</button>` : ''}
               <button class="success" onclick="setTrackingStatus(${t.id}, 'won')">Gagné</button>
               <button class="setTrackingStatus" onclick="setTrackingStatus(${t.id}, 'lost')">Perdu</button>
               <button class="danger" onclick="deleteTracking(${t.id})">×</button>
@@ -809,16 +886,18 @@ if (t.verifyType !== 'manual') {
     });
 
     document.getElementById("btn-deconnexion").addEventListener("click", async () => {
-      await signOut(auth);
-      setMsg("Déconnecté.");
+      try {
+        await signOut(auth);
+      } catch (e) {
+        setMsg("Déconnexion impossible : " + e.message, true);
+      }
     });
 
     window.saveUserStateToCloud = async function(currentState) {
       const user = auth.currentUser;
       if (!user) return;
-      if (!isGoogleUser(user) && !user.emailVerified) return;
       try {
-        if (syncStatusEl) syncStatusEl.textContent = "Enregistrement cloud...";
+        if (syncStatusEl) syncStatusEl.textContent = "Synchronisation...";
         await setDoc(doc(db, "users", user.uid, "appData", "state"), {
           ...currentState,
           updatedAt: Date.now()
