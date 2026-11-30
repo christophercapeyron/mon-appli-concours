@@ -676,7 +676,8 @@ function deleteLink(id) {
   }
 }
     }   
-
+window.addLink = addLink;
+window.deleteLink = deleteLink;
     function renderAll() {
       const totalGains = state.tracking
         .filter(t => t.status === 'won')
