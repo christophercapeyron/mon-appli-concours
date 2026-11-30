@@ -129,7 +129,7 @@
       background: #0b1120;
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       z-index: 20;
     }
     nav.bottom-nav button {
@@ -213,9 +213,13 @@
             <option value="mail">Mail / Messagerie</option>
             <option value="manual">Vérification manuelle sur la page/site</option>
           </select>
+          <label class="muted" style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+            <input id="cRecurring" type="checkbox" style="width:auto; margin:0;" />
+            Jeu récurrent (apparaît dans l'onglet Quotidiens)
+          </label>
           <div class="row">
             <button class="success" onclick="addContest()">Enregistrer</button>
-            <button onclick="toggleAddForm()">Annuler</button>
+           <button onclick="toggleAddForm()">Annuler</button>
           </div>
         </div>
       </div>
@@ -236,6 +240,14 @@
         <div class="muted">Retrouve ici les concours à vérifier par mail ou directement sur la page.</div>
       </div>
       <div id="trackingList"></div>
+    </section>
+    <!-- 2b. QUOTIDIENS -->
+    <section id="tab-quotidiens" class="tab-content">
+      <div class="card">
+        <div class="card-title">Jeux quotidiens récurrents</div>
+        <div class="muted">Retrouve ici tous les jeux marqués comme « Récurrent ». Le statut se réinitialise chaque jour.</div>
+      </div>
+      <div id="dailyList"></div>
     </section>
 
     <!-- 3. KIT JOUEUR -->
