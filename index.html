@@ -309,30 +309,33 @@
 
       <div id="friendsList"></div>
     </section>
-    <section id="tab-liens" class="tab-content">
-      <div class="card">
-        <div class="card-title">Sites &amp; bons plans concours</div>
-        <div class="muted">
-          Accède directement à des sites de concours. Chaque lien s'ouvre dans un nouvel onglet pour garder l'appli ouverte.
-        </div>
-      </div>
+const lList = document.getElementById('linksList');
+      if (lList) {
+        const allLinks = Array.isArray(state.links) && state.links.length
+          ? state.links
+          : structuredClone(defaultData.links);
 
-      <div class="card">
-        <div class="space-between">
-          <div class="card-title">Le Démon du Jeu</div>
-          <span class="badge mail">Référence</span>
-        </div>
-        <div class="muted" style="margin-bottom:8px;">
-          Un site très suivi pour retrouver des concours en ligne et des repères de participation.
-        </div>
-        <div class="muted" style="font-size:0.8rem; margin-bottom:10px;">
-          Astuce : vérifie bien les conditions et garde une capture d'écran si une preuve est demandée.
-        </div>
-        <button class="primary" onclick="window.open('https://www.ledemondujeu.com/', '_blank', 'noopener,noreferrer')">
-          Ouvrir Le Démon du Jeu
-        </button>
-      </div>
-    </section>
+        lList.innerHTML = allLinks.map(item => {
+          const isProtected = Boolean(item.isDefault) || item.id === 'demon-du-jeu';
+          const safeHref = sanitizeExternalUrl(item.url);
+          return `
+            <div class="card">
+              <div class="space-between">
+                <div class="card-title">${escapeHtml(item.title)}</div>
+                <span class="badge mail">${escapeHtml(item.badge || 'Référence')}</span>
+              </div>
+              ${item.description ? `<div class="muted" style="margin-bottom:8px;">${escapeHtml(item.description)}</div>` : ''}
+              ${item.note ? `<div class="muted" style="font-size:0.8rem; margin-bottom:10px;">${escapeHtml(item.note)}</div>` : ''}
+              <div class="row" style="margin-top:6px;">
+                <button class="primary" type="button" data-url="${escapeHtml(safeHref)}" onclick="openExternalLink(this.dataset.url)">
+                  Ouvrir ${escapeHtml(item.title)}
+                </button>
+                ${!isProtected ? `<button class="danger" type="button" onclick="deleteLink('${escapeHtml(item.id)}')">Supprimer</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
   </main>
 
   <nav id="app-nav" class="bottom-nav" style="display:none;">
