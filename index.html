@@ -937,7 +937,14 @@ lList.innerHTML = (Array.isArray(allLinks) ? allLinks : []).map(item => {
   }).join('');
 }
     }
-
+if (typeof sanitizeExternalUrl !== 'function') {
+  window.sanitizeExternalUrl = function(rawUrl) {
+    const val = String(rawUrl || '').trim();
+    if (!val) return '#';
+    if (/^https?:\/\//i.test(val)) return val;
+    return 'https://' + val;
+  };
+}
     renderAll();
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
