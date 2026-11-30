@@ -570,7 +570,7 @@ if (t.verifyType !== 'manual') {
             <div class="muted">${t.endDate ? 'Date résultat : ' + escapeHtml(t.endDate) : 'Pense à vérifier la publication des résultats'}</div>
             <div class="row" style="margin-top:10px;">
               <button onclick="window.open('${escapeHtml(t.url)}', '_blank')">${t.verifyType === 'manual' ? 'Vérifier sur la page' : 'Ouvrir le lien'}</button>
-         ${t.verifyType !== 'manual' ? `<a href="${mailUrl.replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer">Ouvrir Mail</a>` : ''}
+        ${t.verifyType !== 'manual' ? `<button data-url="${mailUrl.replace(/"/g, '&quot;')}" onclick="window.open(this.dataset.url, '_blank')">Ouvrir Mail</button>` : ''}
               <button class="success" onclick="setTrackingStatus(${t.id}, 'won')">Gagné</button>
               <button class="setTrackingStatus" onclick="setTrackingStatus(${t.id}, 'lost')">Perdu</button>
               <button class="danger" onclick="deleteTracking(${t.id})">×</button>
